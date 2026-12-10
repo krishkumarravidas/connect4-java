@@ -312,7 +312,7 @@ public class AllTests {
                     new ComputerPlayer("C", 'Y', 'R', new ScriptedStrategy(6, 6, 6)));
             for (int i = 0; i < 3; i++) { g.humanMove(0); g.computerMove(); }
             g.humanMove(0);                              // 4th R in column 1 -> win
-            equal(GameState.HUMAN_WON, g.getState(), "state");
+            equal(GameState.PLAYER1_WON, g.getState(), "state");
             check(!g.humanMove(1), "no more moves");
             equal(-1, g.computerMove(), "computer cannot move");
         });
@@ -411,6 +411,21 @@ public class AllTests {
             check(col != 3, "should avoid column 4, got " + (col + 1));
         });
 
+        test("Analyzer explains a block (used by the How it works page)", () -> {
+            connect4.game.Analyzer a = new connect4.game.Analyzer();
+            for (int c = 1; c <= 3; c++) check(a.drop(c, false), "red " + c);
+            check(a.drop(6, true), "yellow");
+            String[] lines = a.analyse().split("\n");
+            equal(7, lines.length, "one line per column");
+            equal("1,true,false,true,false,", lines[0].substring(0, lines[0].lastIndexOf(',') + 1), "column 1 blocks, but red still wins at column 5");
+            int choice = a.computerChoice();
+            check(choice == 1 || choice == 5, "blocks at 1 or 5, got " + choice);
+            check(a.getReason().startsWith("Blocking"), a.getReason());
+            for (int i = 0; i < 6; i++) a.drop(0, i % 2 == 0);
+            check(!a.drop(0, true), "full column rejected");
+            check(a.getMessage().contains("full"), a.getMessage());
+        });
+
         test("never chooses a full column", () -> {
             // Columns 1-6 are full (taken from the draw pattern), only column 7 is open.
             String[] rows = new String[Board.ROWS];
@@ -430,7 +445,7 @@ public class AllTests {
                 check(g.humanMove(humanCols[i]), "human move");
                 g.computerMove();
             }
-            equal(GameState.HUMAN_WON, g.getState(), "state");
+            equal(GameState.PLAYER1_WON, g.getState(), "state");
             equal(1, g.getWins(), "wins");
             equal("5,1;5,2;5,3;5,4", g.getWinningCells(), "winning cells");
         });
@@ -447,7 +462,7 @@ public class AllTests {
                     g.humanMove(col);
                 }
             }
-            equal(GameState.COMPUTER_WON, g.getState(), "state");
+            equal(GameState.PLAYER2_WON, g.getState(), "state");
             equal(1, g.getLosses(), "losses");
         });
 
@@ -474,6 +489,28 @@ public class AllTests {
             g.newGame();
             check(g.isComputerTurn(), "computer starts game 2");
             equal(0, g.getBoard().getMovesMade(), "board cleared");
+        });
+
+        test("2-player mode: Red and Yellow take turns, Yellow can win", () -> {
+            Game g = new Game(true);
+            check(g.isTwoPlayer(), "two players");
+            check(!g.isComputerTurn(), "no computer");
+            equal("R", g.getCurrentDisc(), "Red starts");
+            int[] cols = { 0, 1, 0, 1, 0, 1, 6, 1 };            // Yellow stacks four in column 2
+            for (int col : cols) check(g.humanMove(col), "move " + col);
+            equal(GameState.PLAYER2_WON, g.getState(), "state");
+            equal("Yellow wins! Four in a row.", g.getMessage(), "message");
+            equal(1, g.getLosses(), "Yellow's win is recorded");
+            equal(-1, g.computerMove(), "there is no computer");
+        });
+
+        test("2-player mode: wrong column is rejected for either player", () -> {
+            Game g = new Game(true);
+            g.humanMove(3);
+            equal("Y", g.getCurrentDisc(), "Yellow's turn");
+            check(!g.humanMove(-1), "rejected");
+            equal("Y", g.getCurrentDisc(), "still Yellow's turn");
+            equal(1, g.getInvalidMoves(), "counted");
         });
 
         test("200 games vs a random human: computer never makes an invalid move", () -> {

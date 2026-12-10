@@ -26,4 +26,9 @@ if (-not $jar) {
 & $jar --create --file docs/connect4.jar --main-class Test -C out connect4 -C out Test.class
 Write-Host "Built docs/connect4.jar"
 
+# Copy the Java sources so the "How it works" page shows the real, current code.
+if (Test-Path docs/code) { Remove-Item -Recurse -Force docs/code }
+Copy-Item -Recurse src docs/code
+Write-Host "Copied sources to docs/code"
+
 if ($args[0] -eq "play") { java -cp out Test }

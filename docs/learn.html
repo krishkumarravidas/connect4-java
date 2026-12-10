@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works - Connect 4 in Java</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="learn.css">
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="./">Play</a>
+    <a href="learn.html" class="here">How it works</a>
+    <a href="https://github.com/krishkumarravidas/connect4-java">Source</a>
+  </nav>
+
+  <main class="page">
+    <header class="title">
+      <h1>How it works</h1>
+      <p>Read the Java, watch the computer think, then change the code and run it here.</p>
+    </header>
+
+    <ol class="toc">
+      <li><a href="#flow">What happens when you click</a></li>
+      <li><a href="#classes">The classes and OOP concepts</a></li>
+      <li><a href="#think">Watch the computer think</a></li>
+      <li><a href="#lab">Edit the code and run it</a></li>
+    </ol>
+
+    <!-- ============ 1. FLOW ============ -->
+    <section id="flow">
+      <h2><span class="num">1</span> What happens when you click a column</h2>
+      <p>The web page never decides anything. It sends your click to a Java object and
+        draws whatever Java says. Click a step to see that exact code below.</p>
+      <ol class="flow" id="flowSteps"></ol>
+    </section>
+
+    <!-- ============ 2. CLASSES + CODE ============ -->
+    <section id="classes">
+      <h2><span class="num">2</span> The classes and the OOP concepts</h2>
+      <p>Four modules, one game class that joins them, and <code>Test</code> with <code>main()</code>.
+        Click a class to open its real source code.</p>
+
+      <div class="map" id="classMap"></div>
+
+      <div class="concepts" id="conceptBar" aria-label="Highlight an OOP concept">
+        <span class="label">Highlight a concept:</span>
+      </div>
+
+      <div class="viewer">
+        <div class="viewer-head">
+          <span id="viewerFile" class="file">Player.java</span>
+          <span id="viewerModule" class="module"></span>
+        </div>
+        <div class="viewer-body">
+          <div id="code" class="code" tabindex="0" aria-label="Java source code"></div>
+          <aside class="notes" id="notes"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. THINK ============ -->
+    <section id="think">
+      <h2><span class="num">3</span> Watch the computer think</h2>
+      <p>Put red and yellow discs anywhere, then see how <code>SmartStrategy</code> (yellow) scores
+        every column. These numbers come from the real Java methods
+        <code>winsAt</code>, <code>isSafe</code> and <code>scoreAfter</code>.</p>
+
+      <div class="think">
+        <div>
+          <div class="think-tools">
+            <span>Drop:</span>
+            <button class="pick active" data-yellow="false"><span class="mini-disc R"></span> Red</button>
+            <button class="pick" data-yellow="true"><span class="mini-disc Y"></span> Yellow</button>
+            <button id="thinkClear" class="plain small">Clear</button>
+            <button id="thinkExample" class="plain small">Load an example</button>
+          </div>
+          <div id="thinkBoard" class="board small-board locked-until-ready"></div>
+          <p id="thinkMsg" class="think-msg">Java is starting&hellip;</p>
+        </div>
+        <div class="rules">
+          <ol class="steps" id="ruleSteps">
+            <li data-rule="win"><strong>Win</strong> if a yellow disc wins right now.</li>
+            <li data-rule="block"><strong>Block</strong> if red would win there next move.</li>
+            <li data-rule="good"><strong>Good column</strong>: safe first, then the highest score, centre on ties.</li>
+          </ol>
+          <table class="analysis">
+            <thead><tr><th>Col</th><th>Wins?</th><th>Blocks?</th><th>Safe?</th><th>Score</th></tr></thead>
+            <tbody id="analysis"></tbody>
+          </table>
+          <p class="small-note"><em>Safe</em> = after yellow plays there, red has no instant win.
+            <em>Score</em> = lines of 2 and 3 with room to grow, plus centre discs, minus red's open threes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. LAB ============ -->
+    <section id="lab">
+      <h2><span class="num">4</span> Edit the code and run it</h2>
+      <p>Each exercise is a complete Java program that uses our game classes from
+        <code>connect4.jar</code>. Press <strong>Run</strong> to compile it with the real Java
+        compiler (<code>javac</code>) inside your browser and see what it prints.
+        The first run loads the compiler, so allow about 15&nbsp;seconds; after that it is quick.</p>
+
+      <div class="tabs lab-tabs" id="labTabs" role="tablist"></div>
+      <div class="lab">
+        <div class="lab-main">
+          <div class="editor" id="editor">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <div class="edit-area">
+              <pre class="hl" id="hl" aria-hidden="true"></pre>
+              <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off"
+                aria-label="Java code editor"></textarea>
+            </div>
+          </div>
+          <div class="lab-buttons">
+            <button id="run" class="ink" disabled>Run</button>
+            <button id="resetCode" class="plain">Reset code</button>
+            <span id="runStatus" class="run-status">Java is starting&hellip;</span>
+          </div>
+          <div class="output-wrap">
+            <div class="output-head">Output</div>
+            <pre id="console" class="output"></pre>
+          </div>
+        </div>
+        <aside class="lab-notes" id="labNotes"></aside>
+      </div>
+    </section>
+
+    <footer>
+      Java runs in this page through <a href="https://cheerpj.com/">CheerpJ</a> (a Java virtual machine
+      built for the browser). Built with CheerpJ.
+    </footer>
+  </main>
+
+  <script type="module" src="learn.js"></script>
+</body>
+</html>

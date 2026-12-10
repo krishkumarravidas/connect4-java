@@ -48,10 +48,8 @@ public class SmartStrategy implements MoveStrategy {
             if (!board.isValidMove(col)) {
                 continue;
             }
-            Board trial = new Board(board);          // COPY CONSTRUCTOR: try the move on a copy
-            drop(trial, col, me);
-            boolean safe = findWinningColumn(trial, opponent) < 0;
-            int score = evaluate(trial, me, opponent);
+            boolean safe = isSafe(board, col, me, opponent);
+            int score = scoreAfter(board, col, me, opponent);
             // A safe column always beats an unsafe one; then the higher score wins.
             if (best < 0 || (safe && !bestIsSafe) || (safe == bestIsSafe && score > bestScore)) {
                 best = col;
@@ -74,19 +72,39 @@ public class SmartStrategy implements MoveStrategy {
      */
     public static int findWinningColumn(Board board, char disc) {
         for (int col : CENTRE_FIRST) {
-            if (board.isValidMove(col)) {
-                Board trial = new Board(board);
-                drop(trial, col, disc);
-                if (trial.hasWon(disc)) {
-                    return col;
-                }
+            if (winsAt(board, col, disc)) {
+                return col;
             }
         }
         return -1;
     }
 
+    /** true if dropping "disc" in this column wins straight away. */
+    public static boolean winsAt(Board board, int col, char disc) {
+        if (!board.isValidMove(col)) {
+            return false;
+        }
+        Board trial = new Board(board);          // COPY CONSTRUCTOR: try the move on a copy
+        drop(trial, col, disc);
+        return trial.hasWon(disc);
+    }
+
+    /** true if playing here does NOT let the opponent win with their very next disc. */
+    public static boolean isSafe(Board board, int col, char me, char opponent) {
+        Board trial = new Board(board);
+        drop(trial, col, me);
+        return findWinningColumn(trial, opponent) < 0;
+    }
+
+    /** The score of the position after "me" plays in this column. */
+    public static int scoreAfter(Board board, int col, char me, char opponent) {
+        Board trial = new Board(board);
+        drop(trial, col, me);
+        return evaluate(trial, me, opponent);
+    }
+
     /** Scores a position for "me": higher is better. */
-    static int evaluate(Board b, char me, char opp) {
+    public static int evaluate(Board b, char me, char opp) {
         int score = 0;
         // Discs in the centre column take part in the most lines.
         for (int r = 0; r < Board.ROWS; r++) {

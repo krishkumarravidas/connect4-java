@@ -3,46 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connect 4 - Java vs You</title>
+  <title>Connect 4 - Java CCA</title>
   <link rel="stylesheet" href="style.css">
   <!-- CheerpJ runs real Java bytecode (our connect4.jar) inside the browser. -->
   <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
 </head>
 <body>
-  <main class="app">
-    <header>
-      <h1>Connect <span>4</span></h1>
-      <p class="sub">You <span class="dot red"></span> vs Computer <span class="dot yellow"></span></p>
+  <nav class="topnav">
+    <a href="./" class="here">Play</a>
+    <a href="learn.html">How it works</a>
+    <a href="https://github.com/krishkumarravidas/connect4-java">Source</a>
+  </nav>
+
+  <main class="table">
+    <header class="title">
+      <h1>Connect&nbsp;Four</h1>
+      <p>Drop a disc. Line up four. A Java CCA project.</p>
     </header>
 
-    <section class="scoreboard" aria-label="Scoreboard">
-      <div class="score"><span class="label">Wins</span><span id="wins">0</span></div>
-      <div class="score"><span class="label">Losses</span><span id="losses">0</span></div>
-      <div class="score"><span class="label">Draws</span><span id="draws">0</span></div>
-      <div class="score"><span class="label">Invalid</span><span id="invalid">0</span></div>
-    </section>
+    <div class="layout">
+      <section class="play">
+        <div class="tabs" role="tablist" aria-label="Game mode">
+          <button class="tab active" data-mode="computer" role="tab" aria-selected="true">vs Computer</button>
+          <button class="tab" data-mode="two" role="tab" aria-selected="false">2 Players</button>
+        </div>
 
-    <p id="message" class="message" role="status" aria-live="polite">Loading the Java game engine...</p>
+        <p class="turn" role="status" aria-live="polite">
+          <span id="turnDisc" class="mini-disc"></span>
+          <span id="message">Setting up the Java engine&hellip;</span>
+        </p>
 
-    <div class="board-wrap">
-      <div id="board" class="board" aria-label="Connect 4 board"></div>
-      <div id="loading" class="loading">
-        <div class="spinner"></div>
-        <p>Starting Java in your browser&hellip;<br><small>(first load can take a few seconds)</small></p>
-      </div>
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="Connect 4 board"></div>
+          <div class="legs"><span></span><span></span></div>
+          <div id="loading" class="loading">
+            <p><strong>Starting Java</strong><br>CheerpJ is loading a Java VM in your browser. This takes a few seconds the first time.</p>
+          </div>
+        </div>
+        <p class="hint">Click a column, or press 1&ndash;7 on the keyboard.</p>
+      </section>
+
+      <aside class="card" aria-label="Scoreboard">
+        <h2>Score card</h2>
+        <table>
+          <tr><th id="label1">You</th><td><span class="tally" id="tWins"></span></td><td class="num" id="wins">0</td></tr>
+          <tr><th id="label2">Computer</th><td><span class="tally" id="tLosses"></span></td><td class="num" id="losses">0</td></tr>
+          <tr><th>Draws</th><td><span class="tally" id="tDraws"></span></td><td class="num" id="draws">0</td></tr>
+          <tr class="small"><th>Bad moves</th><td></td><td class="num" id="invalid">0</td></tr>
+        </table>
+        <div class="buttons">
+          <button id="newGame" class="ink" disabled>New game</button>
+          <button id="resetScores" class="plain" disabled>Clear scores</button>
+        </div>
+        <p class="note">Who starts swaps every game.</p>
+      </aside>
     </div>
-
-    <div class="controls">
-      <button id="newGame" disabled>New game</button>
-      <button id="resetScores" class="secondary" disabled>Reset scores</button>
-    </div>
-    <p class="hint">Click a column or press keys 1&ndash;7. Starting player swaps every game.</p>
 
     <footer>
-      All game rules, the computer player and the scoreboard are Java
-      (<code>connect4.jar</code>), run in the browser by
-      <a href="https://cheerpj.com/" target="_blank" rel="noopener">CheerpJ</a>.
-      This page only draws the board. &middot; Built with CheerpJ
+      Every rule, the computer player and the score card run as Java
+      (<code>connect4.jar</code>) inside this page, using
+      <a href="https://cheerpj.com/">CheerpJ</a>. The page itself only draws.
+      &middot; Built with CheerpJ
     </footer>
   </main>
 
