@@ -15,6 +15,7 @@ let GameClass = null;   // the Java class connect4.game.Game
 let game = null;        // the current Java Game object
 let twoPlayers = false;
 let busy = true;        // true while Java is working or the computer is moving
+let lastState = "PLAYING";
 
 // ---------- build the empty board: 7 clickable columns of 6 holes ----------
 const discs = [];
@@ -87,6 +88,53 @@ async function render(animate) {
   $("turnDisc").className = "mini-disc " + markDisc;
   turnEl.className = "turn" + (state !== "PLAYING" ? " done" : "");
   boardEl.classList.toggle("locked", state !== "PLAYING");
+
+  // The game just ended: show the result popup after the winning line has had a moment.
+  if (lastState === "PLAYING" && state !== "PLAYING") {
+    setTimeout(() => showResult(state, message, scores), state === "DRAW" ? 400 : 900);
+  }
+  lastState = state;
+}
+
+// ---------- popups (drawing only: the result itself comes from Java) ----------
+function showResult(state, message, scores) {
+  const youWon = state === "PLAYER1_WON";
+  const title = twoPlayers
+    ? (state === "DRAW" ? "It's a draw!" : (youWon ? "Red wins!" : "Yellow wins!"))
+    : (state === "DRAW" ? "It's a draw" : (youWon ? "You win!" : "You lose"));
+  const colours = state === "DRAW" ? ["R", "Y", "R", "Y"] : Array(4).fill(youWon ? "R" : "Y");
+
+  $("resultDiscs").innerHTML = colours.map((c, i) =>
+    `<span class="mini-disc ${c}" style="animation-delay:${i * 110}ms"></span>`).join("");
+  $("resultTitle").textContent = title;
+  // Java's own message, without repeating the title ("You win! Four in a row." -> "Four in a row.")
+  let text = message;
+  const t = title.replace(/!$/, "");
+  if (text.toLowerCase().startsWith(t.toLowerCase())) text = text.slice(t.length).replace(/^[\s!.\-]+/, "");
+  $("resultText").textContent = text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+  const p1 = twoPlayers ? "Red" : "You";
+  const p2 = twoPlayers ? "Yellow" : "Computer";
+  $("resultScore").textContent =
+    `${p1} ${scores.wins} \u2013 ${scores.losses} ${p2}` + (scores.draws ? ` \u00b7 ${scores.draws} draw${scores.draws > 1 ? "s" : ""}` : "");
+  const dlg = $("result");
+  dlg.className = "result " + (state === "DRAW" ? "draw" : youWon || twoPlayers ? "won" : "lost");
+  dlg.showModal();
+}
+
+let toastTimer = null;
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/** Says who starts, using Java's answer for whose turn it is. */
+async function announceStart() {
+  const disc = await game.getCurrentDisc();
+  if (twoPlayers) toast(disc === "R" ? "New game: Red goes first" : "New game: Yellow goes first");
+  else toast((await game.isComputerTurn()) ? "New game: the computer goes first" : "New game: you go first");
 }
 
 function showError(text) {
@@ -98,6 +146,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // ---------- turns ----------
 async function humanMove(col) {
+  if (busy && game) toast("Wait a moment, Java is still working...");
   if (busy || !game) return;
   busy = true;
   try {
@@ -127,6 +176,7 @@ async function newGame() {
   try {
     await game.newGame();
     await render(false);
+    await announceStart();
     await computerTurn();                               // the computer starts every other game
   } finally {
     busy = false;
@@ -149,12 +199,16 @@ async function setMode(two) {
     game = await new GameClass(two);
     window.javaGame = game;
     await render(false);
+    await announceStart();
   } finally {
     busy = false;
   }
 }
 
 $("newGame").addEventListener("click", newGame);
+$("playAgain").addEventListener("click", () => { $("result").close(); newGame(); });
+$("seeBoard").addEventListener("click", () => $("result").close());
+$("result").addEventListener("click", (e) => { if (e.target === $("result")) $("result").close(); });
 $("resetScores").addEventListener("click", async () => {
   if (busy) return;
   await game.resetScores();
@@ -179,6 +233,7 @@ async function start() {
     window.javaGame = game;                             // handy for testing in the console
     await render(false);
     $("loading").classList.add("hidden");
+    await announceStart();
     $("newGame").disabled = false;
     $("resetScores").disabled = false;
     busy = false;

@@ -179,3 +179,34 @@ footer {
   color: var(--ink-soft); font-size: .88rem;
 }
 code { font-family: var(--mono); font-size: .9em; background: var(--paper-dark); padding: 1px 5px; border-radius: 3px; }
+
+/* ---------- "who starts" notice ---------- */
+.toast {
+  position: absolute; left: 50%; top: 14px; transform: translate(-50%, -10px);
+  background: var(--ink); color: var(--paper);
+  font: 600 .95rem var(--slab); padding: 7px 16px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- result popup ---------- */
+.result {
+  border: 3px solid var(--ink); border-radius: 14px;
+  background: #fffaf0; color: var(--ink);
+  width: min(360px, calc(100% - 32px)); padding: 22px 24px 20px;
+  text-align: center; box-shadow: 6px 7px 0 var(--ink);
+  font-family: var(--text);
+}
+.result[open] { animation: pop .28s cubic-bezier(.2, 1.4, .4, 1); }
+.result::backdrop { background: rgba(31, 27, 22, .45); }
+.result h2 { font: 700 2.1rem var(--slab); margin: 6px 0 4px; line-height: 1.1; }
+.result.won h2 { color: var(--red-ring); }
+.result.lost h2 { color: var(--ink); }
+.result p { margin: 0 0 8px; }
+.result-score { font: 600 1rem var(--slab); color: var(--ink-soft); }
+.result .buttons { justify-content: center; margin-top: 16px; }
+.four { display: flex; gap: 6px; justify-content: center; height: 34px; align-items: flex-end; }
+.four .mini-disc { width: 28px; height: 28px; border-width: 4px; animation: land .45s cubic-bezier(.5, 0, .9, .6) backwards; }
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes land { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }

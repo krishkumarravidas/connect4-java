@@ -36,6 +36,7 @@
         <div class="board-wrap">
           <div id="board" class="board" aria-label="Connect 4 board"></div>
           <div class="legs"><span></span><span></span></div>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
           <div id="loading" class="loading">
             <p><strong>Starting Java</strong><br>CheerpJ is loading a Java VM in your browser. This takes a few seconds the first time.</p>
           </div>
@@ -66,6 +67,18 @@
       &middot; Built with CheerpJ
     </footer>
   </main>
+
+  <!-- Result popup (shown by game.js when Java says the game is over) -->
+  <dialog id="result" class="result" aria-labelledby="resultTitle">
+    <div class="four" id="resultDiscs" aria-hidden="true"></div>
+    <h2 id="resultTitle">You win!</h2>
+    <p id="resultText"></p>
+    <p id="resultScore" class="result-score"></p>
+    <div class="buttons">
+      <button id="playAgain" class="ink" autofocus>Play again</button>
+      <button id="seeBoard" class="plain">See the board</button>
+    </div>
+  </dialog>
 
   <script type="module" src="game.js"></script>
 </body>
