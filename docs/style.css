@@ -210,3 +210,34 @@ code { font-family: var(--mono); font-size: .9em; background: var(--paper-dark);
 .four .mini-disc { width: 28px; height: 28px; border-width: 4px; animation: land .45s cubic-bezier(.5, 0, .9, .6) backwards; }
 @keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes land { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- holes and pieces (game page) ---------- */
+/* The hole is always there; a played disc (piece) sits on top of it, so while a
+   disc is falling its hole stays open until the disc lands in it. */
+.cell { position: relative; }
+.hole {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 4px 0 rgba(0, 0, 0, .18);
+}
+.piece {
+  position: absolute; inset: 7%; border-radius: 50%; z-index: 2;
+  will-change: transform;
+}
+.piece.R { background: var(--red); border: 4px solid var(--red-ring); }
+.piece.Y { background: var(--yellow); border: 4px solid var(--yellow-ring); }
+.piece::after {
+  content: ""; display: block; margin: 18%; height: 64%;
+  border-radius: 50%; border: 2px solid rgba(0, 0, 0, .18);
+}
+.piece.win { border-color: var(--ink); animation: nod .6s ease-in-out infinite alternate; }
+
+/* sound toggle, at the right of the mode tabs */
+.tabs-row { display: flex; align-items: center; margin-bottom: 10px; }
+.tabs-row .tabs { margin-bottom: 0; }
+.sound {
+  margin-left: auto; cursor: pointer;
+  font: 600 .85rem var(--slab); color: var(--ink-soft);
+  background: none; border: 0; border-bottom: 2px dotted var(--ink-soft); padding: 2px 0;
+}
+.sound[aria-pressed="false"] { color: #a39782; border-bottom-style: dashed; }

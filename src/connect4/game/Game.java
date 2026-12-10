@@ -203,6 +203,28 @@ public class Game {
         return board.toCompactString();
     }
 
+    /**
+     * Everything the web page needs to draw, in ONE call (each call from the page to Java
+     * takes time, so one call instead of twelve makes the disc drop start sooner).
+     * One value per line, in this order:
+     * board, lastRow, lastCol, state, currentDisc, wins, losses, draws, invalidMoves,
+     * winningCells, message
+     */
+    public String getSnapshot() {
+        return String.join("\n",
+                board.toCompactString(),
+                String.valueOf(board.getLastRow()),
+                String.valueOf(board.getLastCol()),
+                state.name(),
+                getCurrentDisc(),
+                String.valueOf(scoreboard.getWins()),
+                String.valueOf(scoreboard.getLosses()),
+                String.valueOf(scoreboard.getDraws()),
+                String.valueOf(scoreboard.getInvalidMoves()),
+                getWinningCells(),
+                message);
+    }
+
     public String getStateName() {
         return state.name();
     }

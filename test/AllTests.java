@@ -483,6 +483,21 @@ public class AllTests {
             equal("", g.getWinningCells(), "no winning cells");
         });
 
+        test("snapshot gives the page the whole state in one string", () -> {
+            Game g = new Game(true);
+            g.humanMove(3);
+            String[] parts = g.getSnapshot().split("\n", -1);
+            equal(11, parts.length, "eleven values");
+            equal(g.getBoardString(), parts[0], "board");
+            equal("5", parts[1], "last row");
+            equal("3", parts[2], "last column");
+            equal("PLAYING", parts[3], "state");
+            equal("Y", parts[4], "Yellow to move");
+            equal("0", parts[8], "invalid moves");
+            equal("", parts[9], "no winning cells yet");
+            equal("Yellow to move.", parts[10], "message");
+        });
+
         test("new game keeps the score and swaps who starts", () -> {
             Game g = new Game();
             check(!g.isComputerTurn(), "human starts game 1");

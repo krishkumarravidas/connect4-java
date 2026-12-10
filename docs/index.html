@@ -23,9 +23,12 @@
 
     <div class="layout">
       <section class="play">
-        <div class="tabs" role="tablist" aria-label="Game mode">
-          <button class="tab active" data-mode="computer" role="tab" aria-selected="true">vs Computer</button>
-          <button class="tab" data-mode="two" role="tab" aria-selected="false">2 Players</button>
+        <div class="tabs-row">
+          <div class="tabs" role="tablist" aria-label="Game mode">
+            <button class="tab active" data-mode="computer" role="tab" aria-selected="true">vs Computer</button>
+            <button class="tab" data-mode="two" role="tab" aria-selected="false">2 Players</button>
+          </div>
+          <button id="sound" class="sound" aria-pressed="true">Sound: on</button>
         </div>
 
         <p class="turn" role="status" aria-live="polite">
